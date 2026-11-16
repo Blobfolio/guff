@@ -8,7 +8,7 @@ members = [
 [workspace.dependencies]
 argyle = "0.16.*"
 dactyl = "0.14.*"
-fyi_msg = "2.7.*"
+fyi_msg = "2.8.*"
 oxford_join = "0.9.*"
 serde = "1.0.*"
 serde_json = "1.0.*"
