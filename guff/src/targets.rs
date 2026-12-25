@@ -16,6 +16,7 @@ use std::{
 		Hash,
 		Hasher,
 	},
+	str::FromStr,
 };
 
 
@@ -70,10 +71,10 @@ impl fmt::Display for Agents {
 	}
 }
 
-impl TryFrom<&str> for Agents {
-	type Error = GuffError;
+impl FromStr for Agents {
+	type Err = GuffError;
 
-	fn try_from(src: &str) -> Result<Self, Self::Error> {
+	fn from_str(src: &str) -> Result<Self, Self::Err> {
 		let mut out = Self::default();
 
 		for line in src.split(',') {
@@ -85,7 +86,7 @@ impl TryFrom<&str> for Agents {
 			// The agent has to be valid, but if it's missing entirely, we can
 			// just skip it.
 			let agent = match split.next() {
-				Some(a) => Agent::try_from(a)?,
+				Some(a) => a.parse()?,
 				None => continue,
 			};
 
@@ -202,10 +203,10 @@ impl Hash for Agent {
 	fn hash<H: Hasher>(&self, state: &mut H) { state.write_u8(*self as u8); }
 }
 
-impl TryFrom<&str> for Agent {
-	type Error = GuffError;
+impl FromStr for Agent {
+	type Err = GuffError;
 
-	fn try_from(src: &str) -> Result<Self, Self::Error> {
+	fn from_str(src: &str) -> Result<Self, Self::Err> {
 		match src.trim() {
 			"android" => Ok(Self::Android),
 			"chrome" | "and_chr" => Ok(Self::Chrome),
@@ -219,7 +220,7 @@ impl TryFrom<&str> for Agent {
 			maybe => {
 				let alt = maybe.to_ascii_lowercase();
 				if alt == maybe { Err(GuffError::Browser(alt)) }
-				else { Self::try_from(alt.as_str()) }
+				else { alt.parse() }
 			},
 		}
 	}
@@ -266,12 +267,12 @@ mod tests {
 
 	#[test]
 	fn t_agents() {
-		let agents = Agents::try_from("firefox 100, ie 11").unwrap();
+		let agents = "firefox 100, ie 11".parse::<Agents>().unwrap();
 		assert_eq!(agents.0.len(), 2);
 		assert_eq!(agents.to_string(), "Firefox (100) and IE (11)");
 
 		// Invalid browser strings trigger an error.
-		assert!(Agents::try_from("foobar 11").is_err());
+		assert!("foobar 11".parse::<Agents>().is_err());
 	}
 
 	#[test]
