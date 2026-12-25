@@ -144,7 +144,7 @@ fn main__() -> Result<(), GuffError> {
 		else {
 			let browsers =
 				if let Some(b) = browsers {
-					let agents = Agents::try_from(b.as_str())?;
+					let agents: Agents = b.parse()?;
 					if agents.is_empty() { None }
 					else {
 						// It's helpful to confirm compatibility is being

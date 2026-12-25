@@ -15,6 +15,7 @@ use std::{
 	io::Write,
 	num::NonZeroU32,
 	path::PathBuf,
+	str::FromStr,
 };
 
 
@@ -88,7 +89,7 @@ fn process(raw: Raw) -> String {
 
 	let all: BTreeMap<Agent, Vec<Versions>> = raw.agents.into_iter()
 		.filter_map(|(k, mut v)| {
-			let agent = Agent::try_from(k.as_str()).ok()?;
+			let agent = k.parse().ok()?;
 			v.version_list.sort_by_key(|b| std::cmp::Reverse(b.era));
 
 			let releases: Vec<Versions> = v.version_list.into_iter()
@@ -148,10 +149,10 @@ impl Agent {
 	}
 }
 
-impl TryFrom<&str> for Agent {
-	type Error = ();
+impl FromStr for Agent {
+	type Err = ();
 
-	fn try_from(src: &str) -> Result<Self, Self::Error> {
+	fn from_str(src: &str) -> Result<Self, Self::Err> {
 		match src.trim() {
 			"android" => Ok(Self::Android),
 			"chrome" => Ok(Self::Chrome),
